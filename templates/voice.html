@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Voice Controlled Music Player</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .navbar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .navbar .profile {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: #ddd;
+      cursor: pointer;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 20px;
+      width: 90%;
+      max-width: 1200px;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar {
+      background-color: #f4f4f4;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .player {
+      padding: 20px;
+      text-align: center;
+    }
+
+    .cover {
+      width: 100%;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .song-info h2 {
+      margin: 10px 0 5px;
+      font-size: 1.5rem;
+    }
+
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .slider {
+      width: 60%;
+    }
+
+    .controls {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .controls button {
+      background-color: #4caf50;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .controls button:hover {
+      background-color: #45a049;
+    }
+
+    .tracklist {
+      padding: 20px;
+      background-color: #fafafa;
+    }
+
+    .tracklist h3 {
+      margin-bottom: 10px;
+    }
+
+    .tracklist ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .tracklist li {
+      padding: 10px 10px;
+      font-size: 15px;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tracklist li span {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .tracklist li small {
+      padding-left: 5px;
+      color: #999;
+      font-size:12px;
+    }
+  </style>
+</head>
+<body>
+
+    <div class="navbar">
+      <div class="logo">Music Player</div>
+      <div class="profile"></div>
+    </div>
+  
+    <div class="container">
+      <div class="sidebar">
+        <h2>Voice Controlled <br> Music Player</h2>
+      </div>
+  
+      <div class="player">
+        <h3>Now playing</h3>
+        <img src="cover.jpg" alt="Album Cover" class="cover" />
+        <div class="song-info">
+          <h2 id="song-title">Money Machine</h2>
+          <p id="song-artist">1000 Gecs</p>
+        </div>
+        <div class="progress-bar">
+          <span id="current-time">0:00</span>
+          <input type="range" min="0" max="100" value="0" class="slider" id="progress-bar" />
+          <span id="duration">0:00</span>
+        </div>
+        <div class="controls">
+          <button class="shuffle">🔀</button>
+          <button class="prev">⏮️</button>
+          <button class="play" onclick="togglePlayPause()">▶️</button>
+          <button class="next">⏭️</button>
+          <button class="repeat">🔁</button>
+        </div>
+      </div>
+
+    <div class="tracklist">
+      <h3>Track List</h3>
+      <h5>Coming Next</h5>
+      <ul>
+        <li>Magazine  <small>SuicideBoys (2016)</small></li>
+        <li>Ice Cave II  <small>Lebanon Hanover (2009)</small></li>
+        <li>My Pride  <small>Sydney Valette (2018)</small></li>
+        <li>BUTTERFLY EFFECT  <small>Travis Scott (2018)</small></li>
+        <li>No Surprises <small>Radiohead (1997)</small></li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const audio = new Audio('song.mp3');
+    const playButton = document.querySelector('.play');
+    const progressBar = document.getElementById('progress-bar');
+    const currentTimeDisplay = document.getElementById('current-time');
+    const durationDisplay = document.getElementById('duration');
+
+    audio.addEventListener('loadedmetadata', () => {
+      durationDisplay.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      progressBar.value = (audio.currentTime / audio.duration) * 100;
+      currentTimeDisplay.textContent = formatTime(audio.currentTime);
+    });
+
+    progressBar.addEventListener('input', () => {
+      audio.currentTime = (progressBar.value / 100) * audio.duration;
+    });
+
+    function togglePlayPause() {
+      if (audio.paused) {
+        audio.play();
+        playButton.textContent = '⏸️';
+      } else {
+        audio.pause();
+        playButton.textContent = '▶️';
+      }
+    }
+
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60).toString().padStart(2, '0');
+      return `${minutes}:${secs}`;
+    }
+  </script>
+</body>
+</html>
